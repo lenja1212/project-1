@@ -4,6 +4,8 @@
 #include <string>
 #include <unordered_map>
 
+namespace po = boost::program_options;
+
 namespace CryptoGuard {
 
 class ProgramOptions {
@@ -36,7 +38,21 @@ private:
     std::string outputFile_;
     std::string password_;
 
-    boost::program_options::options_description desc_;
+    po::options_description desc_;
+
+    friend std::istream &operator>>(std::istream &in, COMMAND_TYPE &cmd) {
+        std::string s;
+        in >> s;
+        if (s == "encrypt")
+            cmd = COMMAND_TYPE::ENCRYPT;
+        else if (s == "decrypt")
+            cmd = COMMAND_TYPE::DECRYPT;
+        else if (s == "checksum")
+            cmd = COMMAND_TYPE::CHECKSUM;
+        else
+            in.setstate(std::ios::failbit);
+        return in;
+    }
 };
 
 }  // namespace CryptoGuard
